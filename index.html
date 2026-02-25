@@ -54,8 +54,13 @@
       100%{ transform: translateY(-120vh) scale(1.2); opacity:0; }
     }
 
+    /* ✅ LAYOUT: ESQ | CARTA | DIR */
     .wrap{
-      width:min(720px, 100%);
+      width:min(1100px, 100%);
+      display:grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap:22px;
+      align-items:start;
       position:relative;
     }
 
@@ -199,6 +204,69 @@
       background: rgba(255,255,255,.04);
     }
 
+    /* ✅ QUADRADOS LATERAIS */
+    .side{
+      position:relative;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:18px;
+      padding:12px;
+      overflow:hidden;
+      box-shadow:
+        0 18px 50px rgba(0,0,0,.35),
+        0 0 0 1px rgba(255,255,255,.05) inset;
+      backdrop-filter: blur(10px);
+    }
+
+    .side::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(420px 180px at 30% 0%, rgba(255,75,120,.14), transparent 60%),
+        radial-gradient(420px 180px at 70% 0%, rgba(255,184,107,.10), transparent 60%);
+      pointer-events:none;
+    }
+
+    .sideTitle{
+      position:relative;
+      margin:2px 2px 10px;
+      font-size:13px;
+      color:var(--muted);
+      letter-spacing:.2px;
+      user-select:none;
+    }
+
+    .sideGrid{
+      position:relative;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+
+    .photoBox{
+      aspect-ratio:1/1;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      position:relative;
+    }
+
+    .photoBox img,
+    .photoBox video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .photoBox:hover{
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255,255,255,.18);
+      box-shadow: 0 18px 45px rgba(0,0,0,.55);
+    }
+
     /* modal simples */
     .overlay{
       position:fixed; inset:0;
@@ -252,6 +320,14 @@
       .card{ padding:20px; border-radius:18px; }
       .letter{ padding:16px; }
       .sig{ flex-direction:column; align-items:flex-start; }
+    }
+
+    /* ✅ Responsivo: vira coluna */
+    @media (max-width:980px){
+      .wrap{ grid-template-columns: 1fr; }
+      .card{ order:1; }
+      .side.left{ order:2; }
+      .side.right{ order:3; }
     }
 
     /* PAINEL INICIAL */
@@ -326,6 +402,21 @@
   <div class="hearts" aria-hidden="true" id="hearts"></div>
 
   <main class="wrap">
+
+    <!-- ESQUERDA (2 quadrados com o MESMO vídeo em loop) -->
+    <aside class="side left">
+      <div class="sideTitle">A gente daqui um tempo ❤ </div>
+      <div class="sideGrid">
+        <div class="photoBox">
+          <video class="loopVideo" src="video1.mp4" muted playsinline autoplay loop preload="metadata"></video>
+        </div>
+        <div class="photoBox">
+          <video class="loopVideo" src="video2.mp4" muted playsinline autoplay loop preload="metadata"></video>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CARTA (MEIO) -->
     <section class="card">
       <div class="top">
         <div class="badge">
@@ -377,21 +468,35 @@
         <span class="tag">❤</span>
       </div>
     </section>
-  </main>
 
-  <!-- modal -->
-  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <div class="modal">
-      <h2 id="mTitle">Um detalhe que eu adoro</h2>
-      <p>
-        Quando você me manda uma foto dunada.
-      </p>
-      <div class="actions">
-        <button class="btn" id="closeModal">Fechar</button>
-        <button class="btn primary" id="copyText">Copiar frase</button>
-      </div>
+    <!-- DIREITA (2 quadrados com FOTOS) -->
+<aside class="side right">
+  <div class="sideTitle">Nossas fotos atual (logo fora)</div>
+  <div class="sideGrid">
+    <div class="photoBox">
+      <img src="foto1.png" alt="Foto 1">
+    </div>
+    <div class="photoBox">
+      <img src="foto2.png" alt="Foto 2">
     </div>
   </div>
+</aside>
+
+  <!-- modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <h2 id="mTitle">Um detalhe que eu adoro</h2>
+    <p>
+      Tem um detalhe em você que eu adoro…<br><br>
+      não é algo que dá pra ver, é algo que dá pra sentir.<br>
+      Sua energia é diferente. E eu gosto disso.
+    </p>
+    <div class="actions">
+      <button class="btn" id="closeModal">Fechar</button>
+      <button class="btn primary" id="copyText">Copiar frase</button>
+    </div>
+  </div>
+</div>
 
   <script>
     // corações aleatórios
@@ -412,23 +517,27 @@
     }
 
     // modal
-    const overlay = document.getElementById('overlay');
-    document.getElementById('openModal').addEventListener('click', () => overlay.classList.add('active'));
-    document.getElementById('closeModal').addEventListener('click', () => overlay.classList.remove('active'));
-    overlay.addEventListener('click', (e) => { if(e.target === overlay) overlay.classList.remove('active'); });
+const overlay = document.getElementById('overlay');
+document.getElementById('openModal').addEventListener('click', () => overlay.classList.add('active'));
+document.getElementById('closeModal').addEventListener('click', () => overlay.classList.remove('active'));
+overlay.addEventListener('click', (e) => { 
+  if(e.target === overlay) overlay.classList.remove('active'); 
+});
 
-    // copiar frase
-    document.getElementById('copyText').addEventListener('click', async () => {
-      const phrase = "Quando você me olha, eu sinto que tem algo ali que é só nosso.";
-      try{
-        await navigator.clipboard.writeText(phrase);
-        alert("Frase copiada! ❤");
-      }catch(err){
-        alert("Não deu pra copiar automaticamente. Copie manualmente:\n\n" + phrase);
-      }
-    });
+// copiar frase
+document.getElementById('copyText').addEventListener('click', async () => {
+  const phrase = `Tem um detalhe em você que eu adoro…
+não é algo que dá pra ver, é algo que dá pra sentir.
+Sua energia é diferente. E eu gosto disso.`;
 
-    // PAINEL INICIAL -> abre carta + toca música (resolve bloqueio de autoplay)
+  try {
+    await navigator.clipboard.writeText(phrase);
+    alert("Frase copiada! ❤");
+  } catch(err) {
+    alert("Não deu pra copiar automaticamente. Copie manualmente:\n\n" + phrase);
+  }
+});
+    // PAINEL INICIAL -> abre carta + toca música + libera autoplay dos vídeos
     const startScreen = document.getElementById('startScreen');
     const openLetterBtn = document.getElementById('openLetterBtn');
     const music = document.getElementById('bgMusic');
@@ -437,9 +546,15 @@
       try{
         music.volume = 0.3;
         await music.play();
-      }catch(e){
-        // se falhar, a carta abre do mesmo jeito (raro)
-      }
+      }catch(e){}
+
+      // garante que todos os vídeos iniciem (autoplay pode bloquear sem interação)
+      document.querySelectorAll('.loopVideo').forEach(v => {
+        v.muted = true;
+        v.loop = true;
+        v.play().catch(()=>{});
+      });
+
       startScreen.classList.add('hidden');
       setTimeout(() => startScreen.remove(), 350);
     });
